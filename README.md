@@ -1,38 +1,33 @@
-# Website Uptime Monitor — MVP v1.0
+# Website Uptime Monitor — GitHub Actions + GitHub Pages
 
-A small Flask app that checks configured websites every 10 minutes and displays UP/DOWN status and status-change alerts in a dashboard.
-
-## Run locally
-
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python app.py
+## Add websites
+Edit `websites.json` and add entries:
+```json
+[
+  {"name": "My Website", "url": "https://example.com"},
+  {"name": "Second Website", "url": "https://your-domain.com"}
+]
 ```
+Commit the change to the default branch.
 
-Open http://localhost:8080
+## Enable Actions write access
+Repository → Settings → Actions → General → Workflow permissions → select **Read and write permissions** → Save.
 
-## Deploy 24/7
+## Enable GitHub Pages
+Repository → Settings → Pages → Build and deployment:
+- Source: Deploy from a branch
+- Branch: `main` (or your default branch)
+- Folder: `/docs`
+- Save
 
-1. Create a GitHub repository and upload this project.
-2. Create a Render account and connect the repository as a new Blueprint.
-3. Render reads `render.yaml`. The included Starter instance and persistent disk are intended for an always-on deployment.
-4. After deployment, open the service URL and add websites.
+## Run first check
+Repository → Actions → Website uptime checks → Run workflow.
+The workflow also runs on a cron schedule every 10 minutes (UTC). GitHub scheduled jobs can be delayed, especially during busy periods, and are not an exact-time SLA.
 
-The scheduler runs inside the web process. Keep one Gunicorn worker; do not increase `--workers`, or multiple schedulers may run. Use a paid always-on instance; free web services may sleep and are not suitable for reliable 24/7 checks.
-
-## Configuration
-
-- `CHECK_INTERVAL_SECONDS`: default `600` (10 minutes)
-- `REQUEST_TIMEOUT_SECONDS`: default `15`
-- `DATABASE_PATH`: default `./monitor.db`
-
-## Important behavior
-
-- HTTP 200–399 is considered UP; HTTP 400+ and request failures are DOWN.
-- The first check establishes the initial status and does not create a transition alert.
-- Dashboard refreshes every 60 seconds. A status change is recorded in the alert history.
-- The MVP does not yet include user login, HTTPS enforcement, multi-user roles, external notifications, or backup/restore.
-- Add only websites you own or are authorized to monitor. Some sites may block automated requests.
+## Notes
+- This design does not depend on a Render web server.
+- It checks HTTP response codes: 200–399 = UP; 400+ and request failures = DOWN.
+- First check establishes baseline and does not create an alert.
+- Results and transition alerts are committed to `docs/status.json`.
+- GitHub Actions has usage limits and scheduled workflows are best-effort, not guaranteed monitoring.
+- GitHub Pages is a public static site for public repositories. Do not put secrets or private URLs in `websites.json`.
