@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website Uptime Monitor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e8edf5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main{max-width:1100px;margin:auto;padding:28px 22px}header{display:flex;justify-content:space-between;align-items:center;gap:15px}
+h1{font-size:clamp(25px,4vw,38px);margin:5px 0}.sub,.muted{color:#93a1b5;font-size:13px}.tag{color:#77e4b1;background:#103327;border:1px solid #245a49;border-radius:30px;padding:8px 12px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 18px}.card,.panel{background:#111c2e;border:1px solid #26364e;border-radius:14px;padding:18px}.card span{font-size:12px;color:#9aabc1}.card strong{display:block;font-size:29px;margin-top:7px}.green{color:#60dda5}.red{color:#ff818b}
+.panel{margin:14px 0}h2{font-size:17px;margin:0 0 14px}.site{display:grid;grid-template-columns:2fr .8fr .8fr 1.4fr;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #25334a;font-size:13px}.site:last-child{border:0}.url{display:block;color:#90a9cb;font-size:11px;overflow-wrap:anywhere;margin-top:4px}.status{font-weight:800;font-size:11px;border-radius:20px;padding:6px 9px;display:inline-block}.UP{color:#75e8b2;background:#103b2e}.DOWN{color:#ff9aa1;background:#48232b}.UNKNOWN{color:#bbc7d7;background:#30394a}.alert{padding:12px 0;border-bottom:1px solid #25334a;font-size:13px}.alert:last-child{border:0}.alert small{display:block;color:#8fa0b8;margin-top:4px}.empty{color:#9aabc1;font-size:13px;padding:12px 0}footer{text-align:center;color:#71829a;font-size:11px;padding:22px}
+@media(max-width:650px){header{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(3,1fr)}.card{padding:12px}.card strong{font-size:23px}.site{grid-template-columns:1.5fr .7fr;gap:8px}.site .detail{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div><div class="sub">MONITORING CONSOLE</div><h1>Website Uptime Monitor</h1><div class="sub" id="updated">Status loading...</div></div><span class="tag">GITHUB ACTIONS</span></header>
+<main>
+<section class="stats">
+ <div class="card"><span>Total Websites</span><strong id="total">—</strong></div>
+ <div class="card"><span>Online</span><strong class="green" id="up">—</strong></div>
+ <div class="card"><span>Offline</span><strong class="red" id="down">—</strong></div>
+</section>
+<section class="panel"><h2>Monitored Websites</h2><div id="sites" class="empty">माहिती लोड होत आहे...</div></section>
+<section class="panel"><h2>Status Change Alerts</h2><div id="alerts" class="empty">अद्याप अलर्ट उपलब्ध नाहीत.</div></section>
+<footer>Website Uptime Monitor · Refreshes every 60 seconds · Checks scheduled every 10 minutes</footer>
+</main>
+<script>
+async function loadStatus(){
+ try{
+  const r=await fetch('./status.json?ts='+Date.now(),{cache:'no-store'});
+  if(!r.ok) throw new Error('Status file not found yet');
+  const d=await r.json(), sites=d.websites||[], alerts=d.alerts||[];
+  document.getElementById('updated').textContent='Last monitoring update: '+(d.updated_at||'—')+' UTC';
+  document.getElementById('total').textContent=sites.length;
+  document.getElementById('up').textContent=sites.filter(x=>x.status==='UP').length;
+  document.getElementById('down').textContent=sites.filter(x=>x.status==='DOWN').length;
+  document.getElementById('sites').innerHTML=sites.length?sites.map(s=>`<div class="site"><div><b>${esc(s.name)}</b><a class="url" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a></div><div><span class="status ${s.status}">${s.status}</span></div><div class="detail">HTTP ${s.http_code??'—'}<br>${s.response_ms??'—'} ms</div><div class="detail muted">${esc(s.checked_at||'—')}</div></div>`).join(''):'वेबसाइट जोडण्यासाठी websites.json फाईल संपादित करा.';
+  document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>`<div class="alert"><b>${esc(a.message)}</b><small>${esc(a.created_at)} · ${esc(a.url)}</small></div>`).join(''):'अद्याप कोणताही status change alert नाही.';
+ }catch(e){document.getElementById('updated').textContent='पहिल्या GitHub Actions तपासणीनंतर डेटा दिसेल.';document.getElementById('sites').textContent=e.message;}
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+loadStatus();setInterval(loadStatus,60000);
+</script>
+</body></html>
