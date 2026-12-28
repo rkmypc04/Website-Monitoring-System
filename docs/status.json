@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-28T09:31:05+00:00",
+  "updated_at": "2026-12-28T09:52:15+00:00",
   "interval_minutes": 10,
   "websites": [
     {
-      "name": "Example Website",
-      "url": "https://example.com",
+      "name": "exampaper",
+      "url": "https://exampaper.khca.info/",
       "status": "UP",
       "http_code": 200,
-      "response_ms": 38,
+      "response_ms": 1354,
       "error": null,
-      "checked_at": "2026-12-28T09:31:05+00:00"
+      "checked_at": "2026-12-28T09:52:15+00:00"
     }
   ],
   "alerts": []
