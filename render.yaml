@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: website-uptime-monitor
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    disk:
+      name: monitor-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_PATH
+        value: /app/data/monitor.db
+      - key: CHECK_INTERVAL_SECONDS
+        value: "600"
