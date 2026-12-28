@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="60">
+  <title>Website Uptime Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <div>
+    <div class="eyebrow">MONITORING CONSOLE</div>
+    <h1>Website Uptime Monitor</h1>
+    <p>दर {{ interval }} मिनिटांनी वेबसाइटची स्थिती तपासली जाते.</p>
+  </div>
+  <span class="live"><i></i> MONITORING</span>
+</header>
+<main>
+  <section class="stats">
+    <article><span>Total Websites</span><strong>{{ websites|length }}</strong></article>
+    <article><span>Online</span><strong class="green">{{ websites|selectattr('status', 'equalto', 'UP')|list|length }}</strong></article>
+    <article><span>Offline</span><strong class="red">{{ websites|selectattr('status', 'equalto', 'DOWN')|list|length }}</strong></article>
+    <article><span>Unknown</span><strong>{{ websites|selectattr('status', 'equalto', 'UNKNOWN')|list|length }}</strong></article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title"><div><h2>वेबसाइट जोडा</h2><p>वेबसाइटचे नाव आणि URL भरा.</p></div></div>
+    <form class="add-form" method="post" action="{{ url_for('add_website') }}">
+      <input name="name" placeholder="वेबसाइटचे नाव (उदा. My Website)">
+      <input name="url" type="text" placeholder="https://example.com" required>
+      <button type="submit">+ Add Website</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title"><div><h2>Monitored Websites</h2><p>प्रत्येक वेबसाइटची सध्याची स्थिती.</p></div><span class="muted">Auto refresh: 60 sec</span></div>
+    {% if websites %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>WEBSITE</th><th>STATUS</th><th>HTTP</th><th>RESPONSE</th><th>LAST CHECKED</th><th>ACTIONS</th></tr></thead>
+      <tbody>
+      {% for site in websites %}
+      <tr>
+        <td><b>{{ site.name }}</b><a class="url" href="{{ site.url }}" target="_blank" rel="noopener">{{ site.url }}</a></td>
+        <td><span class="status {{ site.status|lower }}">{{ site.status }}</span></td>
+        <td>{{ site.http_code if site.http_code else '—' }}</td>
+        <td>{{ (site.response_ms|string + ' ms') if site.response_ms is not none else '—' }}</td>
+        <td>{{ site.checked_at or 'Not checked yet' }}</td>
+        <td><div class="actions">
+          <form method="post" action="{{ url_for('manual_check', website_id=site.id) }}"><button class="small" type="submit">Check now</button></form>
+          <form method="post" action="{{ url_for('delete_website', website_id=site.id) }}" onsubmit="return confirm('ही वेबसाइट काढायची आहे?')"><button class="small danger" type="submit">Delete</button></form>
+        </div></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+      <div class="empty"><div class="empty-icon">◎</div><b>अजून वेबसाइट जोडलेली नाही</b><span>वरून पहिली वेबसाइट जोडा.</span></div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-title"><div><h2>Status Change Alerts</h2><p>वेबसाइट UP वरून DOWN किंवा DOWN वरून UP झाल्याची नोंद.</p></div></div>
+    {% if alerts %}
+      <div class="alert-list">
+      {% for alert in alerts %}
+        <div class="alert-row"><span class="alert-dot {{ alert.new_status|lower }}"></span><div><b>{{ alert.message }}</b><small>{{ alert.created_at }} · {{ alert.url }}</small></div></div>
+      {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty compact">अद्याप कोणताही status change alert नाही.</div>
+    {% endif %}
+  </section>
+  <footer>Website Uptime Monitor · MVP v1.0 · Monitoring runs on the server</footer>
+</main>
+</body>
+</html>
