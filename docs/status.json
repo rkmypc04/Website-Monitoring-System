@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T17:00:40+00:00",
+  "updated_at": "2027-01-01T22:40:14+00:00",
   "interval_minutes": 10,
   "websites": [
     {
@@ -7,9 +7,9 @@
       "url": "https://exampaper.khca.info/",
       "status": "UP",
       "http_code": 200,
-      "response_ms": 1065,
+      "response_ms": 1053,
       "error": null,
-      "checked_at": "2027-01-01T17:00:40+00:00"
+      "checked_at": "2027-01-01T22:40:14+00:00"
     }
   ],
   "alerts": []
